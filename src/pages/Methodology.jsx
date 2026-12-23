@@ -1,343 +1,241 @@
-import React, { useState } from 'react';
-import { ChevronDown, CheckCircle2, BarChart3, Zap, Award } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Award, BarChart3, CheckCircle2, ChevronDown, Scale, Zap } from 'lucide-react';
+import { Breadcrumbs, SiteFooter, SiteHeader } from '../components/Layout';
+import { aiModels, getCanonicalUrl } from '../data/models';
+import { applyPageSEO, buildBreadcrumbSchema } from '../lib/seo';
+
+const CRITERIA = [
+  {
+    id: 'innovation',
+    title: 'Technical Innovation',
+    icon: Zap,
+    accent: 'bg-[#ccff00] text-stone-900',
+    intro: 'Models must demonstrate genuine innovation in one or more areas:',
+    points: [
+      { label: 'Novel Architecture', text: 'Mamba state-space hybrids, fine-grained MoE, or other structural breakthroughs.' },
+      { label: 'Efficiency Innovation', text: 'Strong speed, memory efficiency, or performance per active parameter.' },
+      { label: 'Specialization', text: 'Purpose-built excellence for code, SQL, RAG, multilingual, or function calling.' },
+      { label: 'Training Methodology', text: 'Distinct approaches to dataset curation, synthetic data, or checkpoint transparency.' },
+    ],
+    note: 'Excluded: incremental fine-tunes or minor wrapper releases without technical differentiation.',
+  },
+  {
+    id: 'transparency',
+    title: 'Open Transparency',
+    icon: Award,
+    accent: 'bg-[#2563eb] text-white',
+    intro: 'We prioritize models the community can inspect, reproduce, and build upon:',
+    points: [
+      { label: 'Open Weights', text: 'Available via Hugging Face, GitHub, or official direct distribution.' },
+      { label: 'Open Source Code', text: 'Reproducible inference, evaluation, or training code where disclosed.' },
+      { label: 'Data Documentation', text: 'Dataset composition, filtering, and methodology described clearly.' },
+      { label: 'Technical Reports', text: 'Peer-reviewed papers or detailed public release documentation.' },
+    ],
+    note: 'Enterprise models may offer hosted APIs alongside open or partially disclosed research artifacts.',
+  },
+  {
+    id: 'performance',
+    title: 'Real-World Performance',
+    icon: BarChart3,
+    accent: 'bg-[#ff4d4d] text-white',
+    intro: 'Evaluation emphasizes practical practitioner metrics alongside leaderboards:',
+    points: [
+      { label: 'Standard Benchmarks', text: 'Official reports, OpenCompass, LMArena, HumanEval, GSM8K, and domain suites.' },
+      { label: 'Inference Speed', text: 'Throughput and latency characteristics across cloud, consumer GPU, and CPU targets.' },
+      { label: 'Memory Efficiency', text: 'VRAM footprint and compatibility with 4-bit/8-bit quantization.' },
+      { label: 'Task Excellence', text: 'Real-world reliability for RAG faithfulness, SQL accuracy, and multilingual quality.' },
+    ],
+    note: 'Always run a small domain-specific evaluation on your own prompts before production deployment.',
+  },
+  {
+    id: 'deployment',
+    title: 'Deployment Viability',
+    icon: Zap,
+    accent: 'bg-[#a855f7] text-white',
+    intro: 'Listed models must have a practical path from discovery to running code:',
+    points: [
+      { label: 'Local & Self-Hosted Support', text: 'Compatible with Hugging Face Transformers, vLLM, Ollama, or llama.cpp.' },
+      { label: 'Quantization Paths', text: 'Community or official GGUF / bitsandbytes / AWQ formats where applicable.' },
+      { label: 'API Accessibility', text: 'Clear official endpoints when hosted inference is the primary option.' },
+      { label: 'Starter Snippets', text: 'Every model page includes copy-paste starter code and an official link.' },
+    ],
+    note: null,
+  },
+  {
+    id: 'overlooked',
+    title: 'Overlooked Potential',
+    icon: Award,
+    accent: 'bg-[#f97316] text-white',
+    intro: 'The core filter of Underrated AI Atlas:',
+    points: [
+      { label: 'Attention Gap', text: 'Strong capability without mainstream press saturation.' },
+      { label: 'Niche Strength', text: 'Outperforms larger generalists on specific workloads.' },
+      { label: 'Cost-Benefit Ratio', text: 'High task quality relative to footprint and serving cost.' },
+      { label: 'Independent Labs', text: 'Highlights open collectives, research institutes, and emerging teams.' },
+    ],
+    note: null,
+  },
+];
 
 export default function Methodology() {
-  const [expandedSection, setExpandedSection] = useState(null);
+  const [expandedSection, setExpandedSection] = useState('innovation');
 
-  const toggleSection = (section) => {
-    setExpandedSection(expandedSection === section ? null : section);
-  };
+  useEffect(() => {
+    const breadcrumbs = [
+      { name: 'Home', path: '/' },
+      { name: 'Methodology', path: '/methodology' },
+    ];
+    applyPageSEO({
+      title: 'Methodology | Underrated AI Atlas',
+      description:
+        'How Underrated AI Atlas selects, evaluates, and updates its curated catalog of underrated AI models—including criteria, sources, and bias transparency.',
+      path: '/methodology',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'TechArticle',
+            headline: 'Underrated AI Atlas Curation Methodology',
+            url: getCanonicalUrl('/methodology'),
+            description:
+              'Selection criteria, benchmark sources, update cadence, and transparency around potential biases.',
+          },
+          buildBreadcrumbSchema(breadcrumbs),
+        ],
+      },
+    });
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100">
-      {/* Header */}
-      <header className="border-b border-slate-800 sticky top-0 z-40 bg-slate-950/80 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <a href="/" className="flex items-center gap-2 text-xl font-bold hover:text-cyan-400 transition">
-            ← Back to Atlas
-          </a>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#f4f4f0] text-stone-900 font-sans">
+      <SiteHeader />
 
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        
-        {/* Hero Section */}
-        <section className="mb-16">
-          <h1 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+      <main className="max-w-4xl mx-auto px-6 py-8 md:px-12">
+        <Breadcrumbs items={[{ name: 'Home', to: '/' }, { name: 'Methodology' }]} />
+
+        <section className="mb-10">
+          <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-none mb-4">
             Our Methodology
           </h1>
-          <p className="text-lg text-slate-300">
-            How we select, evaluate, and present 50+ underrated AI models with transparency and rigor.
+          <p className="text-lg text-stone-600 max-w-2xl">
+            How we select, evaluate, and maintain our catalog of {aiModels.length} curated underrated AI models (expanding toward 50+) with openness and rigor.
           </p>
         </section>
 
-        {/* Overview */}
-        <section className="mb-12 p-6 bg-slate-800/30 border border-slate-700 rounded-lg">
-          <h2 className="text-2xl font-bold mb-4">Selection Criteria</h2>
-          <p className="text-slate-300 mb-6">
-            Each model in Underrated AI Atlas is evaluated against a rigorous set of criteria to ensure relevance, 
-            quality, and genuine innovation. We balance openness, performance, and practical deployability.
+        <section className="mb-10 bg-white border border-stone-200 rounded-3xl p-6 md:p-8">
+          <h2 className="text-2xl font-bold mb-2">Selection Criteria & Evaluation Framework</h2>
+          <p className="text-stone-600 leading-relaxed">
+            Each model is reviewed against five weighted pillars balancing technical merit, transparency, real-world usefulness, practical deployability, and whether it is genuinely overlooked relative to mainstream options.
           </p>
         </section>
 
-        {/* Criteria Sections */}
-        <section className="space-y-4 mb-12">
-          
-          {/* Criterion 1: Technical Innovation */}
-          <div className="border border-slate-700 rounded-lg overflow-hidden hover:border-cyan-500 transition">
-            <button
-              onClick={() => toggleSection('innovation')}
-              className="w-full p-6 bg-slate-800/20 hover:bg-slate-800/40 transition flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <Zap className="w-6 h-6 text-cyan-400" />
-                <h3 className="text-xl font-bold">Technical Innovation</h3>
+        <section className="space-y-3 mb-10">
+          {CRITERIA.map((criterion) => {
+            const Icon = criterion.icon;
+            const isOpen = expandedSection === criterion.id;
+            return (
+              <div
+                key={criterion.id}
+                className="bg-white border border-stone-200 rounded-2xl overflow-hidden hover:border-stone-400 transition"
+              >
+                <button
+                  type="button"
+                  onClick={() => setExpandedSection(isOpen ? null : criterion.id)}
+                  aria-expanded={isOpen}
+                  className="w-full p-5 md:p-6 flex items-center justify-between gap-4 text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className={`w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0 ${criterion.accent}`}>
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <h3 className="text-lg md:text-xl font-bold text-stone-900">{criterion.title}</h3>
+                  </div>
+                  <ChevronDown
+                    className={`w-5 h-5 text-stone-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-6 md:px-6 border-t border-stone-100 pt-4 text-stone-700 space-y-4">
+                    <p className="text-sm md:text-base">{criterion.intro}</p>
+                    <ul className="space-y-2.5 text-sm md:text-base">
+                      {criterion.points.map((point) => (
+                        <li key={point.label} className="flex gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-stone-900 flex-shrink-0 mt-1" />
+                          <span>
+                            <strong>{point.label}:</strong> {point.text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {criterion.note && (
+                      <p className="text-xs md:text-sm text-stone-500 italic">{criterion.note}</p>
+                    )}
+                  </div>
+                )}
               </div>
-              <ChevronDown 
-                className={`w-5 h-5 transition transform ${expandedSection === 'innovation' ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {expandedSection === 'innovation' && (
-              <div className="p-6 border-t border-slate-700 bg-slate-900/30 text-slate-300">
-                <p className="mb-4">
-                  Models must demonstrate genuine innovation in one or more areas:
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Novel Architecture:</strong> Mamba state-space models, Mixtral MoE, dense-MoE hybrids, or other breakthroughs.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Efficiency Innovation:</strong> Models with superior speed, memory efficiency, or cost-effectiveness relative to size.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Specialization:</strong> Models optimized for a specific, valuable domain (code, math, multilingual, SQL, RAG).</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Training Methodology:</strong> Models with novel approaches to alignment, instruction-tuning, or dataset curation.</span>
-                  </li>
-                </ul>
-                <p className="mt-4 text-sm text-slate-400">
-                  <em>Not included:</em> Incremental fine-tunes, commercial-only models without research innovation, or copies of popular architectures.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Criterion 2: Open Transparency */}
-          <div className="border border-slate-700 rounded-lg overflow-hidden hover:border-cyan-500 transition">
-            <button
-              onClick={() => toggleSection('transparency')}
-              className="w-full p-6 bg-slate-800/20 hover:bg-slate-800/40 transition flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <Award className="w-6 h-6 text-green-400" />
-                <h3 className="text-xl font-bold">Open Transparency</h3>
-              </div>
-              <ChevronDown 
-                className={`w-5 h-5 transition transform ${expandedSection === 'transparency' ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {expandedSection === 'transparency' && (
-              <div className="p-6 border-t border-slate-700 bg-slate-900/30 text-slate-300">
-                <p className="mb-4">
-                  We prioritize models where the community can inspect, reproduce, and build upon the work:
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Open Weights:</strong> Model weights available via Hugging Face, GitHub, or direct download.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Open Source Code:</strong> Training, inference, and fine-tuning code publicly available.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Training Data Transparency:</strong> Dataset composition, filtering, and methodology disclosed.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Research Papers:</strong> Technical details published in peer-reviewed venues or detailed technical reports.</span>
-                  </li>
-                </ul>
-                <p className="mt-4 text-sm text-slate-400">
-                  <em>Note:</em> Enterprise models may have closed weights but must demonstrate transparent training methodology.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Criterion 3: Real-World Performance */}
-          <div className="border border-slate-700 rounded-lg overflow-hidden hover:border-cyan-500 transition">
-            <button
-              onClick={() => toggleSection('performance')}
-              className="w-full p-6 bg-slate-800/20 hover:bg-slate-800/40 transition flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <BarChart3 className="w-6 h-6 text-blue-400" />
-                <h3 className="text-xl font-bold">Real-World Performance</h3>
-              </div>
-              <ChevronDown 
-                className={`w-5 h-5 transition transform ${expandedSection === 'performance' ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {expandedSection === 'performance' && (
-              <div className="p-6 border-t border-slate-700 bg-slate-900/30 text-slate-300">
-                <p className="mb-4">
-                  Models are evaluated on metrics that matter to practitioners, not just benchmark leaderboards:
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Benchmark Performance:</strong> MMLU, HumanEval, Math, MATH500, GPQA, or domain-specific benchmarks.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Inference Speed:</strong> Tokens/sec on standard hardware (A100, consumer GPU, CPU).</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Memory Efficiency:</strong> Peak memory usage at inference time; quantization viability.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Task-Specific Excellence:</strong> For specialized models, performance on targeted use cases (code, reasoning, function-calling).</span>
-                  </li>
-                </ul>
-                <p className="mt-4 text-sm text-slate-400">
-                  <em>Baseline:</em> Each model must demonstrate performance equal to or better than open alternatives of similar size.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Criterion 4: Deployment Viability */}
-          <div className="border border-slate-700 rounded-lg overflow-hidden hover:border-cyan-500 transition">
-            <button
-              onClick={() => toggleSection('deployment')}
-              className="w-full p-6 bg-slate-800/20 hover:bg-slate-800/40 transition flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <Zap className="w-6 h-6 text-purple-400" />
-                <h3 className="text-xl font-bold">Deployment Viability</h3>
-              </div>
-              <ChevronDown 
-                className={`w-5 h-5 transition transform ${expandedSection === 'deployment' ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {expandedSection === 'deployment' && (
-              <div className="p-6 border-t border-slate-700 bg-slate-900/30 text-slate-300">
-                <p className="mb-4">
-                  We ensure models can actually be deployed in production by developers:
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Local Inference Support:</strong> Compatible with Ollama, llama.cpp, vLLM, or Hugging Face Transformers.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Quantization Compatibility:</strong> Works with GGUF, bitsandbytes, or other quantization schemes.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>API-Ready:</strong> Official endpoints or easy-to-set-up inference APIs via Together, Replicate, or similar.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Documentation Quality:</strong> Clear instructions for Python, CLI, and REST API deployment.</span>
-                  </li>
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {/* Criterion 5: Overlooked Potential */}
-          <div className="border border-slate-700 rounded-lg overflow-hidden hover:border-cyan-500 transition">
-            <button
-              onClick={() => toggleSection('overlooked')}
-              className="w-full p-6 bg-slate-800/20 hover:bg-slate-800/40 transition flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <Award className="w-6 h-6 text-orange-400" />
-                <h3 className="text-xl font-bold">Overlooked Potential</h3>
-              </div>
-              <ChevronDown 
-                className={`w-5 h-5 transition transform ${expandedSection === 'overlooked' ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {expandedSection === 'overlooked' && (
-              <div className="p-6 border-t border-slate-700 bg-slate-900/30 text-slate-300">
-                <p className="mb-4">
-                  The core of Underrated AI Atlas: models that are genuinely underrepresented relative to their quality:
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Media Attention Gap:</strong> Delivers top-tier performance but lacks mainstream adoption or press coverage.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Niche Expertise:</strong> Excels at a specific domain where larger models underperform (e.g., SQL, multilingual, math).</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Cost-Benefit Advantage:</strong> Achieves 90%+ of the quality of mainstream models at 1/10th the cost.</span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Indie/Emerging Teams:</strong> Produced by smaller labs, open-source collectives, or newer organizations doing exceptional work.</span>
-                  </li>
-                </ul>
-              </div>
-            )}
-          </div>
-
+            );
+          })}
         </section>
 
-        {/* Data Accuracy & Updates */}
-        <section className="mb-12 p-6 bg-slate-800/30 border border-slate-700 rounded-lg">
-          <h2 className="text-2xl font-bold mb-4">Data Accuracy & Updates</h2>
-          <ul className="space-y-3 text-slate-300">
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Last Updated:</strong> August 2026. As new models emerge and benchmarks shift, this directory is refreshed quarterly.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Benchmark Data:</strong> Sourced from official papers, OpenCompass, LMArena, and independent reproducible evaluations.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Deployment Instructions:</strong> Tested on standard hardware (NVIDIA A100, RTX 3090, CPU) to ensure accuracy.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Model Weights & Links:</strong> Verified to point to official, maintained repositories (Hugging Face, GitHub, official sites).</span>
-            </li>
-          </ul>
+        <section className="grid md:grid-cols-2 gap-4 mb-10">
+          <div className="bg-white border border-stone-200 rounded-3xl p-6">
+            <h2 className="text-xl font-bold mb-3">Benchmark Sources & Updates</h2>
+            <ul className="space-y-2.5 text-sm text-stone-700">
+              <li><strong>Update Frequency:</strong> Reviewed quarterly, with link and metadata checks as releases shift.</li>
+              <li><strong>Sources:</strong> Official technical reports, Hugging Face model cards, OpenCompass, and LMArena.</li>
+              <li><strong>Last Updated:</strong> December 2026.</li>
+            </ul>
+          </div>
+
+          <div className="bg-white border border-stone-200 rounded-3xl p-6">
+            <h2 className="text-xl font-bold mb-3">What We Don't Include</h2>
+            <ul className="space-y-2.5 text-sm text-stone-700">
+              <li>• Proprietary-only frontier models (GPT-4, Claude, Gemini)</li>
+              <li>• Unmaintained projects with broken weights or links</li>
+              <li>• Marginal fine-tunes without meaningful differentiation</li>
+              <li>• Claims lacking published documentation or reproducible evals</li>
+            </ul>
+          </div>
         </section>
 
-        {/* Exclusions */}
-        <section className="mb-12 p-6 bg-red-900/20 border border-red-800 rounded-lg">
-          <h2 className="text-2xl font-bold mb-4 text-red-300">What We Don't Include</h2>
-          <ul className="space-y-2 text-slate-300">
-            <li className="flex gap-3">
-              <span className="text-red-400">✗</span>
-              <span>Proprietary-only models (GPT-4, Claude 3, Gemini) — no weights or research transparency</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-red-400">✗</span>
-              <span>Dead or unmaintained projects — models with no updates in 12+ months or broken deployment links</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-red-400">✗</span>
-              <span>Marginal increments — minor fine-tunes or checkpoint releases without significant innovation</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-red-400">✗</span>
-              <span>Unproven claims — models without published benchmarks, papers, or reproducible results</span>
-            </li>
-          </ul>
+        <section className="mb-10 bg-white border border-stone-200 rounded-3xl p-6 md:p-8">
+          <div className="flex items-start gap-4">
+            <div className="w-11 h-11 rounded-2xl bg-[#14b8a6] text-white flex items-center justify-center shrink-0">
+              <Scale className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold mb-2">Transparency & Potential Biases</h2>
+              <p className="text-stone-700 text-sm md:text-base mb-3 leading-relaxed">
+                Curating an "underrated" index inherently involves editorial judgment. We explicitly disclose known limitations:
+              </p>
+              <ul className="space-y-2 text-sm text-stone-700">
+                <li><strong>English-Language Visibility Bias:</strong> Models with English papers and Hugging Face releases are easier to discover than strong regional models documented primarily in other languages.</li>
+                <li><strong>Recency Lag:</strong> Quarterly refreshes mean brand-new breakthroughs may take time to appear, and older entries may be superseded before the next cycle.</li>
+                <li><strong>Self-Reported Benchmarks:</strong> Until Phase 3 independent evaluations are published, benchmark context relies primarily on vendor papers and public leaderboards.</li>
+                <li><strong>Subjective "Underrated" Threshold:</strong> Whether a model counts as overlooked depends on community awareness at the time of curation. Suggest additions or corrections anytime via our <Link to="/about#feedback" className="font-semibold underline underline-offset-4">feedback form</Link>.</li>
+              </ul>
+            </div>
+          </div>
         </section>
 
-        {/* Future Phases */}
-        <section className="mb-12 p-6 bg-gradient-to-r from-cyan-900/30 to-blue-900/30 border border-cyan-700 rounded-lg">
-          <h2 className="text-2xl font-bold mb-4">Future Research (Phase 3+)</h2>
-          <p className="text-slate-300 mb-4">
-            Beyond this methodology, we plan to publish:
-          </p>
-          <ul className="space-y-2 text-slate-300">
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Independent Benchmarks:</strong> Custom evaluations on underrated model strengths that general benchmarks miss.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Hardware Analysis:</strong> Detailed performance on cloud GPUs, consumer hardware, and edge devices.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Cost-Performance Analysis:</strong> ROI comparisons: total cost of ownership vs. quality delivered.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-cyan-400">→</span>
-              <span><strong>Case Studies:</strong> Real teams deploying underrated models in production and their outcomes.</span>
-            </li>
-          </ul>
+        <section className="bg-stone-900 text-white rounded-3xl p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold mb-1">Next Up: Phase 3 Research</h2>
+            <p className="text-sm text-stone-300">
+              Category deep-dives, comparison matrices, hardware benchmarks, and real-world case studies.
+            </p>
+          </div>
+          <Link
+            to="/models"
+            className="rounded-full bg-[#ccff00] text-stone-900 px-5 py-2.5 text-sm font-bold hover:opacity-90 transition shrink-0 text-center"
+          >
+            Explore Models
+          </Link>
         </section>
-
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 mt-16 py-8 text-center text-slate-400 text-sm">
-        <p>Underrated AI Atlas © 2026 | Celebrating the Models Worth Your Time</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

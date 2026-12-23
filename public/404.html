@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting… | Underrated AI Atlas</title>
+    <script>
+      (function () {
+        var basePath = '/underrated-ai-atlas';
+        var loc = window.location;
+        var pathname = loc.pathname || '/';
+
+        // Strip the GitHub Pages project base path so the SPA router gets a clean route.
+        var routePath = pathname.indexOf(basePath) === 0
+          ? pathname.slice(basePath.length) || '/'
+          : pathname;
+
+        if (routePath.charAt(0) !== '/') {
+          routePath = '/' + routePath;
+        }
+
+        // Preserve any existing query string (without recursively nesting redirect).
+        var searchParams = new URLSearchParams(loc.search);
+        searchParams.delete('redirect');
+        var extraQuery = searchParams.toString();
+        var fullTarget = routePath + (extraQuery ? '?' + extraQuery : '') + (loc.hash || '');
+
+        var destination = basePath + '/?redirect=' + encodeURIComponent(fullTarget);
+        loc.replace(destination);
+      })();
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=/underrated-ai-atlas/" />
+    </noscript>
+  </head>
+  <body style="font-family: system-ui, sans-serif; background: #f4f4f0; color: #1c1917; padding: 2rem;">
+    <p>Redirecting to <a href="/underrated-ai-atlas/">Underrated AI Atlas</a>…</p>
+  </body>
+</html>
