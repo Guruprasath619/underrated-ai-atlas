@@ -139,8 +139,14 @@ function AtlasHome() {
       <SEOIntro />
 
       {showLogo && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative w-full max-w-md">
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowLogo(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Underrated AI Atlas artwork"
+        >
+          <div className="relative w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={() => setShowLogo(false)}
@@ -155,18 +161,35 @@ function AtlasHome() {
       )}
 
       <div className="px-6 pt-8 md:px-12 max-w-[1400px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-          <div className="flex-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 bg-white border border-stone-200 rounded-[32px] p-6 md:p-8 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setShowLogo(true)}
+            className="group relative w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 shrink-0 rounded-2xl overflow-hidden border border-stone-200 shadow-md hover:shadow-xl transition focus:outline-none focus:ring-2 focus:ring-stone-900"
+            aria-label="View full Underrated AI Atlas title artwork"
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="Underrated AI Atlas — An Exploration of the Hidden Landscapes of Artificial Intelligence"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          </button>
+
+          <div className="flex-1 min-w-0">
             <p className="text-stone-500 font-medium tracking-widest uppercase text-xs mb-2">
               Interactive Directory · {aiModels.length} Curated Models
             </p>
-            <h1 className="text-4xl md:text-5xl font-black tracking-tighter leading-none mb-3">
+            <h1 className="text-4xl md:text-5xl font-black tracking-tighter leading-none mb-2">
               Underrated AI Atlas.
             </h1>
+            <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-2">
+              An Exploration of the Hidden Landscapes of Artificial Intelligence
+            </p>
             <p className="text-stone-600 max-w-2xl">
               Explore hidden-gem open-source, enterprise, code, multilingual, edge, and novel architecture models with ready-to-run snippets.
             </p>
           </div>
+
           <div className="flex flex-wrap gap-2 shrink-0">
             <Link
               to="/models"

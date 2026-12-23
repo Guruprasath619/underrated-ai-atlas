@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 export const SITE_URL = 'https://guruprasath619.github.io/underrated-ai-atlas';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.svg`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.png`;
 export const REPO_URL = 'https://github.com/Guruprasath619/underrated-ai-atlas';
 
 export const categories = [

@@ -50,12 +50,11 @@ export function SiteHeader({ showSearch = true, searchValue, onSearchChange }) {
       <div className="max-w-[1400px] mx-auto px-6 py-4 md:px-12 md:py-5">
         <div className="flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 shrink-0 hover:opacity-90 transition">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-950 to-purple-900 flex items-center justify-center shrink-0">
-              <div className="text-center leading-none">
-                <div className="text-cyan-400 text-[8px] font-bold tracking-wider">AI</div>
-                <div className="text-yellow-400 text-[6.5px] font-semibold tracking-wider mt-0.5">ATLAS</div>
-              </div>
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="Underrated AI Atlas logo"
+              className="w-11 h-11 rounded-xl object-cover shrink-0 border border-stone-300 shadow-sm"
+            />
             <div>
               <div className="text-[10px] uppercase tracking-[0.22em] text-stone-500">Interactive Directory</div>
               <div className="text-lg font-black tracking-tight text-stone-900 leading-tight">Underrated AI Atlas</div>
@@ -192,8 +191,13 @@ export function SiteFooter({ extraBottomPadding = false }) {
       <div className="max-w-[1400px] mx-auto px-6 py-12 md:px-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
-            <Link to="/" className="text-lg font-black tracking-tight text-stone-900">
-              Underrated AI Atlas
+            <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-black tracking-tight text-stone-900 hover:opacity-90 transition">
+              <img
+                src={`${import.meta.env.BASE_URL}logo.png`}
+                alt="Underrated AI Atlas logo"
+                className="w-8 h-8 rounded-lg object-cover border border-stone-300 shrink-0"
+              />
+              <span>Underrated AI Atlas</span>
             </Link>
             <p className="mt-2 text-sm text-stone-600 leading-relaxed">
               An open, curated directory of hidden-gem AI models with ready-to-run deployment snippets.
